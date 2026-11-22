@@ -474,10 +474,13 @@ function handleEditSupplierChange() {
     }
 
     if (p.unit_box) {
-      const bNames = String(p.unit_box).replace(/^\d+\s*\(/, '').replace(/\)$/, '').split(/[,;/]+/);
+      const bNames = String(p.unit_box).split(/[,;/]+/);
       bNames.forEach(b => {
-        const trimmed = b.trim();
-        if (trimmed && !trimmed.includes('#NUM') && trimmed !== 'NaN') allocatedOtherBoxes.add(trimmed.toUpperCase());
+        const trimmed = b.replace(/^\d+\s*\(/, '').replace(/[()]/g, '').trim();
+        if (trimmed && !trimmed.includes('#NUM') && trimmed !== 'NaN') {
+          allocatedOtherBoxes.add(trimmed.toUpperCase());
+          allocatedOtherBoxes.add(trimmed.replace(/\s+/g, '').toUpperCase());
+        }
       });
     }
 
@@ -680,13 +683,19 @@ function handleEditSupplierChange() {
   `;
 
   if (availableBoxes.length > 0) {
+    const existingBoxUpper = String(existingBoxVal || '').toUpperCase();
     availableBoxes.forEach(box => {
-      const isChecked = existingBoxVal.includes(box);
+      const cleanBox = box.replace(/[()]/g, '').trim();
+      const cleanUpper = cleanBox.toUpperCase();
+      const cleanNoSpace = cleanUpper.replace(/\s+/g, '');
+      const isChecked = existingBoxUpper.includes(cleanUpper) || existingBoxUpper.includes(cleanNoSpace);
+      const isAllocatedElsewhere = allocatedOtherBoxes.has(cleanUpper) || allocatedOtherBoxes.has(cleanNoSpace);
 
       dynamicHtml += `
-        <label class="flex items-center gap-1.5 px-2.5 py-1 ${isChecked ? 'bg-slate-200 border-slate-400 shadow-2xs font-bold' : 'bg-slate-100 border-slate-300'} border rounded-lg text-xs font-semibold text-slate-800 cursor-pointer hover:bg-slate-200 transition">
-          <input type="checkbox" name="alloc_box_chk" value="${box}" ${isChecked ? 'checked' : ''} onchange="updateAllocBoxSummary()" class="rounded text-slate-700 focus:ring-0">
-          <span>${box}</span>
+        <label class="flex items-center gap-1.5 px-2.5 py-1 ${isChecked ? 'bg-slate-200 border-slate-400 shadow-2xs font-bold' : (isAllocatedElsewhere ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-100 border-slate-300')} border rounded-lg text-xs font-semibold text-slate-800 cursor-pointer hover:bg-slate-200 transition">
+          <input type="checkbox" name="alloc_box_chk" value="${cleanBox}" ${isChecked ? 'checked' : ''} onchange="updateAllocBoxSummary()" class="rounded text-slate-700 focus:ring-0">
+          <span>${cleanBox}</span>
+          ${isAllocatedElsewhere ? `<span class="text-[9px] font-bold text-amber-700 bg-amber-100 px-1 rounded border border-amber-200">Terpakai</span>` : ''}
         </label>
       `;
     });
