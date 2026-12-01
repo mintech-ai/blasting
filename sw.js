@@ -5,6 +5,7 @@ const LOCAL_URLS = [
   './',
   './index.html',
   './manifest.json',
+  './Master_Bulk_Insert.xlsx',
   './css/style.css',
   './js/libs/dxf-parser.min.js',
   './js/libs/proj4.js',

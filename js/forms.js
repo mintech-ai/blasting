@@ -744,12 +744,30 @@ function handleExcelFileSelect(event) {
         const volumeTonVal = Number(getValFlexible(row, 'ISIAN DTH (TON)', 'isiandthton', 'volume_ton', 'volume') || 0);
 
         const matrixVal = getValFlexible(row, 'MATRIX ISIAN', 'matrixisian', 'matrix');
-        const remarkVal = getValFlexible(row, 'REMARK / STATUS LAPANGAN', 'remarkstatuslapangan', 'remark', 'statuslapangan');
+        const remarkVal = getValFlexible(row,
+          'REMARKS (KESIAPAN / KENDALA)', 'REMARK (KESIAPAN / KENDALA)',
+          'REMARK / KONDISI LAPANGAN', 'REMARK KONDISI LAPANGAN',
+          'REMARK / STATUS LAPANGAN', 'REMARK STATUS LAPANGAN',
+          'REMARKS KESIAPAN KENDALA', 'KESIAPAN / KENDALA', 'KESIAPAN LOKASI', 'KENDALA LOKASI',
+          'REMARKS', 'REMARK', 'KONDISI LAPANGAN', 'STATUS LAPANGAN',
+          'KETERANGAN', 'CATATAN', 'NOTE', 'NOTES',
+          'kondisi_remark', 'remarkstatuslapangan', 'statuslapangan'
+        ) || '';
 
-        const rawJam = getValFlexible(row, 'JAM PERSIAPAN AWAL / MASUK BARANG', 'jampersiapanawalmasukbarang', 'jam_masuk', 'jammasuk', 'jam');
-        const jamMasukVal = formatExcelTime(rawJam);
+        const rawJam = getValFlexible(row,
+          'JAM PERSIAPAN AWAL / MASUK BARANG', 'jampersiapanawalmasukbarang',
+          'JAM MASUK LOKASI', 'JAM MASUK BARANG', 'JAM MASUK', 'WAKTU MASUK',
+          'JAM PERSIAPAN AWAL', 'JAM PERSIAPAN', 'JAM PELEDAKAN', 'JAM BLASTING',
+          'jam_masuk', 'jammasuk', 'kondisi_jam_masuk', 'jam'
+        );
+        const parsedJam = formatExcelTime(rawJam);
+        const jamMasukVal = (parsedJam && parsedJam !== '-') ? parsedJam : '';
 
-        const aksesVal = getValFlexible(row, 'AKSES LOKASI', 'akseslokasi', 'akses');
+        const aksesVal = getValFlexible(row,
+          'AKSES MASUK LOKASI PELEDAKAN', 'AKSES MASUK LOKASI', 'AKSES MASUK',
+          'AKSES LOKASI', 'AKSES JALAN', 'JALAN MASUK', 'JALUR MASUK',
+          'akses_masuk', 'aksesmasuk', 'akses_lokasi', 'akseslokasi', 'akses'
+        ) || '';
         // Revisi 3 & Revisi 5: Pilihan inisiasi (-), LIL, RF AXXIS, RF E*TAR, RF HEBS. Jika invalid DITOLAK jadi kosong
         const inisiasiRaw = String(getValFlexible(row, 'REKOMENDASI INSISIASI', 'rekomendasiinsisiasi', 'rekomendasiinisiasi', 'inisiasi') || '').trim().toUpperCase();
         let inisiasiVal = '';
@@ -771,9 +789,11 @@ function handleExcelFileSelect(event) {
         // Revisi 2: Pengawas Kontraktor diparsing dari berbagai variasi header Excel
         const pengawasKontraktorVal = getValFlexible(row,
           'NAMA PENGAWAS KONTRAKTOR', 'PENGAWAS KONTRAKTOR', 'PENGAWAS KONT.', 'PENGAWAS KONT',
-          'PENGAWAS MITRA', 'PENGAWAS', 'NAMA PENGAWAS', 'SPV KONTRAKTOR', 'GL KONTRAKTOR',
+          'PENGAWAS MITRA', 'NAMA PENGAWAS MITRA', 'PENGAWAS LAPANGAN', 'PENGAWAS BLASTING',
+          'PENGAWAS PELEDAKAN', 'PENGAWAS KONTRAKTOR / GL', 'PENGAWAS', 'NAMA PENGAWAS',
+          'SPV KONTRAKTOR', 'SPV MITRA', 'GL KONTRAKTOR', 'GL MITRA', 'PIC KONTRAKTOR',
           'pengawas_kontraktor', 'pengawaskontraktor', 'pengawas_kont', 'pengawaskont',
-          'namapengawaskontraktor', 'spv'
+          'pengawas_lapangan', 'namapengawaskontraktor', 'spv', 'gl', 'pic'
         ) || '';
 
         let supplierVal = getValFlexible(row, 'SUPPLIER', 'supplier', 'mitra_supplier', 'nama_supplier');
@@ -930,18 +950,18 @@ function renderBulkPreviewTable() {
             <option value="RF HEBS" ${row.inisiasi === 'RF HEBS' ? 'selected' : ''}>RF HEBS</option>
           </select>
         </td>
-        <td class="p-1.5"><input type="time" value="${row.jam_masuk}" onchange="updateBulkRow(${idx}, 'jam_masuk', this.value)" class="w-24 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs font-mono"></td>
+        <td class="p-1.5"><input type="time" value="${escapeXmlAttr(row.jam_masuk || '')}" onchange="updateBulkRow(${idx}, 'jam_masuk', this.value)" class="w-24 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs font-mono"></td>
         <td class="p-1.5"><input type="number" value="${row.jumlah_holes}" onchange="updateBulkRowNumber(${idx}, 'jumlah_holes', this.value)" class="w-16 text-center bg-slate-50 border border-slate-300 rounded px-1 py-1 text-xs font-mono font-bold"></td>
         <td class="p-1.5"><input type="number" step="1" min="0" value="${Math.round(row.isian_kg || 0)}" onchange="updateBulkRowNumber(${idx}, 'isian_kg', Math.round(Number(this.value)||0))" class="w-20 text-center bg-slate-50 border border-slate-300 rounded px-1 py-1 text-xs font-mono text-red-700 font-bold"></td>
         <td class="p-1.5 text-center">
           <input type="number" step="0.01" min="0" value="${row.volume_ton !== undefined && row.volume_ton !== null && row.volume_ton !== '' && Number(row.volume_ton) > 0 ? Number(row.volume_ton).toFixed(2) : ''}" onchange="updateBulkRow(${idx}, 'volume_ton', parseFloat(this.value)||0)" class="w-20 text-center bg-white border border-emerald-300 rounded px-1 py-1 text-xs font-mono font-bold text-emerald-700 focus:outline-none focus:border-emerald-600" placeholder="0.00">
         </td>
-        <td class="p-1.5"><input type="text" value="${row.akses}" onchange="updateBulkRow(${idx}, 'akses', this.value)" class="w-28 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs"></td>
-        <td class="p-1.5"><input type="text" value="${row.desa}" onchange="updateBulkRow(${idx}, 'desa', this.value)" class="w-28 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs"></td>
-        <td class="p-1.5"><input type="text" value="${row.matrix}" onchange="updateBulkRow(${idx}, 'matrix', this.value)" class="w-28 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs"></td>
-        <td class="p-1.5"><input type="text" value="${row.geometri}" onchange="updateBulkRow(${idx}, 'geometri', this.value)" class="w-20 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs font-mono"></td>
-        <td class="p-1.5 bg-red-50/50"><input type="text" value="${row.pengawas_kontraktor || ''}" onchange="updateBulkRow(${idx}, 'pengawas_kontraktor', this.value)" class="w-32 bg-white border border-red-300 rounded px-1.5 py-1 text-xs font-semibold text-slate-900" placeholder="Pengawas..."></td>
-        <td class="p-1.5"><input type="text" value="${row.remark || ''}" onchange="updateBulkRow(${idx}, 'remark', this.value)" class="w-32 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs" placeholder="Remark..."></td>
+        <td class="p-1.5"><input type="text" value="${escapeXmlAttr(row.akses || '')}" onchange="updateBulkRow(${idx}, 'akses', this.value)" class="w-28 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs" placeholder="Akses..."></td>
+        <td class="p-1.5"><input type="text" value="${escapeXmlAttr(row.desa || '')}" onchange="updateBulkRow(${idx}, 'desa', this.value)" class="w-28 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs"></td>
+        <td class="p-1.5"><input type="text" value="${escapeXmlAttr(row.matrix || '')}" onchange="updateBulkRow(${idx}, 'matrix', this.value)" class="w-28 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs"></td>
+        <td class="p-1.5"><input type="text" value="${escapeXmlAttr(row.geometri || '')}" onchange="updateBulkRow(${idx}, 'geometri', this.value)" class="w-20 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs font-mono"></td>
+        <td class="p-1.5 bg-red-50/50"><input type="text" value="${escapeXmlAttr(row.pengawas_kontraktor || '')}" onchange="updateBulkRow(${idx}, 'pengawas_kontraktor', this.value)" class="w-32 bg-white border border-red-300 rounded px-1.5 py-1 text-xs font-semibold text-slate-900" placeholder="Pengawas..."></td>
+        <td class="p-1.5"><input type="text" value="${escapeXmlAttr(row.remark || '')}" onchange="updateBulkRow(${idx}, 'remark', this.value)" class="w-32 bg-slate-50 border border-slate-300 rounded px-1.5 py-1 text-xs" placeholder="Remark..."></td>
         <td class="p-1.5 bg-amber-50/40">
           <select onchange="updateBulkRow(${idx}, 'supplier', this.value)" class="w-28 bg-white border border-amber-300 rounded px-1.5 py-1 text-xs font-bold text-amber-950">
             <option value="PT DAHANA" ${String(row.supplier || '').toUpperCase().includes('DAHANA') ? 'selected' : ''}>PT DAHANA</option>

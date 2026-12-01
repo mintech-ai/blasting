@@ -328,13 +328,13 @@ function renderPlanBlastingTable() {
     const prioritas = rawPrio.includes('2') ? 'P2' : 'P1';
     const todaySleep = getPlanTodaySleepStatus(item);
     const inisiasi = item.inisiasi || '-';
-    const jamMasuk = formatExcelTime(item.jam_masuk || item.jam);
+    const jamMasuk = formatExcelTime(item.jam_masuk || item['jam masuk'] || item.kondisi_jam_masuk || item.jam);
     const holes = item.jumlah_holes || item.holes || 0;
     const isian = Math.round(Number(item.isian_kg || item.isian || 0));
     const vol = Number(item.volume_ton || item.volume || 0).toFixed(2);
-    const akses = item.akses || '-';
-    const remark = item.remark || item.kondisi_remark || '-';
-    const pengawasKont = item.pengawas_kontraktor || '-';
+    const akses = item.akses || item['akses masuk'] || item.akses_masuk || item['akses lokasi'] || '-';
+    const remark = item.remark || item.remarks || item.kondisi_remark || '-';
+    const pengawasKont = item.pengawas_kontraktor || item['pengawas kontraktor'] || item['pengawas kont.'] || item.pengawas || '-';
     const sup = item.supplier ? cleanCompanyName(item.supplier) : '';
     const unitBox = item.unit_box || '-';
 

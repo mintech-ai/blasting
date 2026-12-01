@@ -345,12 +345,25 @@ function formatExcelTime(val) {
     const trimmed = val.trim();
     if (trimmed === '' || trimmed === '-') return '-';
 
-    // 1. Format jam langsung HH:MM atau HH:MM:SS
-    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(trimmed)) {
-      const parts = trimmed.split(':');
-      const h = parts[0].padStart(2, '0');
-      const m = parts[1].padStart(2, '0');
-      return `${h}:${m}`;
+    // 1. Format jam langsung HH:MM, HH:MM:SS, atau dengan titik (11.00 / 11.00.00) atau akhiran WITA/WIB/AM/PM
+    const cleanedZone = trimmed.replace(/\s*(WITA|WIB|WIT)\s*$/i, '').trim();
+    const ampmMatch = cleanedZone.match(/^(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*(AM|PM)$/i);
+    if (ampmMatch) {
+      let hour = parseInt(ampmMatch[1], 10);
+      const min = ampmMatch[2];
+      const period = ampmMatch[3].toUpperCase();
+      if (period === 'PM' && hour < 12) hour += 12;
+      if (period === 'AM' && hour === 12) hour = 0;
+      return `${String(hour).padStart(2, '0')}:${min}`;
+    }
+
+    const timeMatch = cleanedZone.match(/^(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?/);
+    if (timeMatch && !cleanedZone.includes('T') && !cleanedZone.includes('1899')) {
+      const h = timeMatch[1].padStart(2, '0');
+      const m = timeMatch[2].padStart(2, '0');
+      if (Number(h) >= 0 && Number(h) <= 23 && Number(m) >= 0 && Number(m) <= 59) {
+        return `${h}:${m}`;
+      }
     }
     // 2. Format ISO Timestamp dari Google Sheets / Apps Script
     if (trimmed.includes('T') || trimmed.includes('1899')) {
